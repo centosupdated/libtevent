@@ -1,6 +1,6 @@
 Name: libtevent
-Version: 0.9.18
-Release: 6%{?dist}
+Version: 0.9.21
+Release: 3%{?dist}
 Group: System Environment/Daemons
 Summary: The tevent library
 License: LGPLv3+
@@ -8,9 +8,9 @@ URL: http://tevent.samba.org/
 Source: http://samba.org/ftp/tevent/tevent-%{version}.tar.gz
 BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
 
-BuildRequires: libtalloc-devel >= 2.0.7
+BuildRequires: libtalloc-devel >= 2.1.1
 BuildRequires: python-devel
-BuildRequires: pytalloc-devel >= 2.0.7
+BuildRequires: pytalloc-devel >= 2.1.1
 BuildRequires: doxygen
 BuildRequires: docbook-style-xsl
 BuildRequires: libxslt
@@ -18,8 +18,6 @@ BuildRequires: libxslt
 Provides: bundled(libreplace)
 
 # Patches
-Patch0001: 0001-tevent-Fix-Coverity-ID-989236-Operands-don-t-affect-.patch
-Patch0002: tevent-0.9.18-wait_never_finishes.patch
 
 %description
 Tevent is an event system based on the talloc memory management library.
@@ -64,9 +62,6 @@ UpdateTimestamps() {
 }
 
 %setup -q -n tevent-%{version}
-
-%patch0001 -p3 -b .flags
-%patch0002 -p3 -b .wait
 
 %build
 %configure --disable-rpath \
@@ -117,6 +112,18 @@ rm -rf $RPM_BUILD_ROOT
 %postun -p /sbin/ldconfig
 
 %changelog
+* Mon Nov 24 2014 Jakub Hrozek <jhrozek@redhat.com> - 0.9.21-3
+- BuildRequire the minimal applicable libtalloc version
+- Resolves: rhbz#1133919 - Rebase libtevent to version 0.9.21 or newer
+
+* Mon Nov 24 2014 Jakub Hrozek <jhrozek@redhat.com> - 0.9.21-2
+- Allow building with RHEL-7.0 libtalloc
+- Resolves: rhbz#1133919 - Rebase libtevent to version 0.9.21 or newer
+
+* Thu Sep 04 2014 Jakub Hrozek <jhrozek@redhat.com> - 0.9.21-1
+- Resolves: rhbz#1133919 - Rebase libtevent to version 0.9.21 or newer
+- removes upstreamed patches
+
 * Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 0.9.18-6
 - Mass rebuild 2014-01-24
 
