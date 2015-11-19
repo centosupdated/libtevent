@@ -1,6 +1,6 @@
 Name: libtevent
-Version: 0.9.21
-Release: 3%{?dist}
+Version: 0.9.25
+Release: 1%{?dist}
 Group: System Environment/Daemons
 Summary: The tevent library
 License: LGPLv3+
@@ -112,6 +112,12 @@ rm -rf $RPM_BUILD_ROOT
 %postun -p /sbin/ldconfig
 
 %changelog
+* Sun Jun 14 2015 Jakub Hrozek <jhrozek@redhat.com> - 0.9.25-1
+- Resolves: rhbz#1226049 - Rebase libtevent to at least 0.9.22 in RHEL-7.2
+
+* Wed Jun  3 2015 Jakub Hrozek <jhrozek@redhat.com> - 0.9.24-1
+- Resolves: rhbz#1226049 - Rebase libtevent to at least 0.9.22 in RHEL-7.2
+
 * Mon Nov 24 2014 Jakub Hrozek <jhrozek@redhat.com> - 0.9.21-3
 - BuildRequire the minimal applicable libtalloc version
 - Resolves: rhbz#1133919 - Rebase libtevent to version 0.9.21 or newer
