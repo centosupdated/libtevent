@@ -1,5 +1,5 @@
 Name: libtevent
-Version: 0.9.25
+Version: 0.9.26
 Release: 1%{?dist}
 Group: System Environment/Daemons
 Summary: The tevent library
@@ -112,6 +112,10 @@ rm -rf $RPM_BUILD_ROOT
 %postun -p /sbin/ldconfig
 
 %changelog
+* Fri Apr  1 2016 Jakub Hrozek <jhrozek@redhat.com> - 0.9.26-1
+- Rebase libtevent to 0.9.26
+- Related: rhbz#1322690
+
 * Sun Jun 14 2015 Jakub Hrozek <jhrozek@redhat.com> - 0.9.25-1
 - Resolves: rhbz#1226049 - Rebase libtevent to at least 0.9.22 in RHEL-7.2
 
