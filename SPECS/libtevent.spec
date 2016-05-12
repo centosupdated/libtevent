@@ -1,6 +1,6 @@
 Name: libtevent
 Version: 0.9.26
-Release: 1%{?dist}
+Release: 1%{?dist}.1
 Group: System Environment/Daemons
 Summary: The tevent library
 License: LGPLv3+
@@ -18,6 +18,7 @@ BuildRequires: libxslt
 Provides: bundled(libreplace)
 
 # Patches
+Patch0001:  0001-lib-tevent-Fix-memory-leak-reported-by-Pavel-B-ezina.patch
 
 %description
 Tevent is an event system based on the talloc memory management library.
@@ -62,6 +63,11 @@ UpdateTimestamps() {
 }
 
 %setup -q -n tevent-%{version}
+
+for p in %patches ; do
+    %__patch -p3 -i $p
+    UpdateTimestamps -p3 $p
+done 
 
 %build
 %configure --disable-rpath \
@@ -112,6 +118,9 @@ rm -rf $RPM_BUILD_ROOT
 %postun -p /sbin/ldconfig
 
 %changelog
+* Mon Apr  4 2016 Jakub Hrozek <jhrozek@redhat.com> - 0.9.26-1.1
+- Resolves: #1324387  - libtevent leaks memory during signal handling
+
 * Fri Apr  1 2016 Jakub Hrozek <jhrozek@redhat.com> - 0.9.26-1
 - Rebase libtevent to 0.9.26
 - Related: rhbz#1322690
