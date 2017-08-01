@@ -1,5 +1,5 @@
 Name: libtevent
-Version: 0.9.28
+Version: 0.9.31
 Release: 1%{?dist}
 Group: System Environment/Daemons
 Summary: The tevent library
@@ -117,6 +117,9 @@ rm -rf $RPM_BUILD_ROOT
 %postun -p /sbin/ldconfig
 
 %changelog
+* Tue Feb 14 2017 Jakub Hrozek <jhrozek@redhat.com>
+- Resolves: #1393812 - Rebase libtevent in RHEL-7.4 to version 4.6.x
+
 * Thu Jun  9 2016 Jakub Hrozek <jhrozek@redhat.com> - 0.9.28-1
 - Resolves: #1320247 - Rebase libtevent to version 0.9.28
 
