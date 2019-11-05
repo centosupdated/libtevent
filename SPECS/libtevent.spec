@@ -1,13 +1,7 @@
-%{!?python2_sitearch: %global python2_sitearch %(%{__python} -c "from distutils.sysconfig import get_python_lib; print(get_python_lib(1))")}
-
-%if 0%{?fedora} || 0%{?rhel} > 7
-%global with_python3 1
-%else
-%global with_python3 0
-%endif
+%global talloc_version 2.1.16
 
 Name: libtevent
-Version: 0.9.37
+Version: 0.9.39
 Release: 2%{?dist}
 Summary: The tevent library
 License: LGPLv3+
@@ -15,26 +9,21 @@ URL: http://tevent.samba.org/
 Source: http://samba.org/ftp/tevent/tevent-%{version}.tar.gz
 
 BuildRequires: gcc
-%if (0%{?fedora} >= 28 || 0%{?rhel} > 7)
-# workaround for unnecessary check in libreplace
 BuildRequires: libtirpc-devel
-%endif
-BuildRequires: libtalloc-devel >= 2.1.0
-BuildRequires: python2-devel
-BuildRequires: python2-talloc-devel >= 2.1.0
+BuildRequires: libtalloc-devel >= %{talloc_version}
 BuildRequires: doxygen
 BuildRequires: docbook-style-xsl
 BuildRequires: libxslt
 
 Provides: bundled(libreplace)
 
-%if 0%{?with_python3}
 BuildRequires: python3-devel
-BuildRequires: python3-talloc-devel >= 2.0.7
-%endif
+BuildRequires: python3-talloc-devel >= %{talloc_version}
+
+Obsoletes: python2-tevent < %{version}-%{release}
+Obsoletes: python2-tevent-debuginfo < %{version}-%{release}
 
 # Patches
-Patch0001:  fstack_flags.patch
 
 %description
 Tevent is an event system based on the talloc memory management library.
@@ -53,17 +42,6 @@ Requires: pkgconfig
 Header files needed to develop programs that link against the Tevent library.
 
 
-%package -n python2-tevent
-Summary: Python bindings for the Tevent library
-Requires: libtevent%{?_isa} = %{version}-%{release}
-
-%{?python_provide:%python_provide python2-tevent}
-
-%description -n python2-tevent
-Python bindings for libtevent
-
-%if 0%{?with_python3}
-
 %package -n python3-tevent
 Summary: Python 3 bindings for the Tevent library
 Requires: libtevent%{?_isa} = %{version}-%{release}
@@ -72,8 +50,6 @@ Requires: libtevent%{?_isa} = %{version}-%{release}
 
 %description -n python3-tevent
 Python 3 bindings for libtevent
-
-%endif
 
 %prep
 # Update timestamps on the files touched by a patch, to avoid non-equal
@@ -92,42 +68,20 @@ UpdateTimestamps() {
 }
 
 %setup -q -n tevent-%{version}
-%patch0001 -p1
 
 %build
-
-%if 0%{?with_python3}
-export PY3_CONFIG_FLAGS=--extra-python=%{__python3}
-%else
-export PY3_CONFIG_FLAGS=
-%endif
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1597318 - libtevent uses
-# Python 2 to build
-pathfix.py -n -p -i %{__python2} buildtools/bin/waf
-export RHEL_ALLOW_PYTHON2_FOR_BUILD=1
-export PYTHON=%{__python2}
-
 %configure --disable-rpath \
            --bundled-libraries=NONE \
-           --builtin-libraries=replace \
-           $PY3_CONFIG_FLAGS
+           --builtin-libraries=replace
 
 make %{?_smp_mflags} V=1
 
 doxygen doxy.config
 
 %check
-# https://bugzilla.redhat.com/show_bug.cgi?id=1597318 - libtevent uses
-# Python 2 to build
-export RHEL_ALLOW_PYTHON2_FOR_BUILD=1
-
 make %{?_smp_mflags} check
 
 %install
-# https://bugzilla.redhat.com/show_bug.cgi?id=1597318 - libtevent uses
-# Python 2 to build
-export RHEL_ALLOW_PYTHON2_FOR_BUILD=1
 make install DESTDIR=$RPM_BUILD_ROOT
 
 # Shared libraries need to be marked executable for
@@ -150,22 +104,23 @@ cp -a doc/man/* $RPM_BUILD_ROOT/%{_mandir}
 %{_libdir}/pkgconfig/tevent.pc
 %{_mandir}/man3/tevent*.gz
 
-%files -n python2-tevent
-%{python2_sitearch}/tevent.py*
-%{python2_sitearch}/_tevent.so
-
 %ldconfig_scriptlets
-
-%if 0%{?with_python3}
 
 %files -n python3-tevent
 %{python3_sitearch}/tevent.py
 %{python3_sitearch}/__pycache__/tevent.*
 %{python3_sitearch}/_tevent.cpython*.so
 
-%endif
-
 %changelog
+* Tue Apr 30 2019 Jakub Hrozek <jhrozek@redhat.com>
+- Remove the python2 subpackages on upgrade
+- Resolves: #1567139 - libtevent: Drop Python 2 subpackage from RHEL 8
+
+* Wed Apr 24 2019 Jakub Hrozek <jhrozek@redhat.com> - 0.9.39-1
+- Resolves: #1684580 - Rebase libtevent to version 0.9.36 for Samba
+- Resolves: #1597318 - libtevent uses Python 2 to build
+- Resolves: #1567139 - libtevent: Drop Python 2 subpackage from RHEL 8
+
 * Thu Sep 20 2018 Jakub Hrozek <jhrozek@redhat.com> - 0.9.37-2
 - Resolves: #1624138 - Review annocheck distro flag failures in libtevent
 
