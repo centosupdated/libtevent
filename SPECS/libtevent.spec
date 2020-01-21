@@ -1,7 +1,7 @@
-%global talloc_version 2.1.16
+%global talloc_version 2.2.0
 
 Name: libtevent
-Version: 0.9.39
+Version: 0.10.0
 Release: 2%{?dist}
 Summary: The tevent library
 License: LGPLv3+
@@ -112,6 +112,10 @@ cp -a doc/man/* $RPM_BUILD_ROOT/%{_mandir}
 %{python3_sitearch}/_tevent.cpython*.so
 
 %changelog
+* Tue Nov 26 2019 Isaac Boukris <iboukris@redhat.com> - 0.10.0-2
+- Resolves: #1754421 - Upgrade tevent to 0.10.0 version for samba
+- Related: #1754421 - Fix sssd tests (tevent)
+
 * Tue Apr 30 2019 Jakub Hrozek <jhrozek@redhat.com>
 - Remove the python2 subpackages on upgrade
 - Resolves: #1567139 - libtevent: Drop Python 2 subpackage from RHEL 8
