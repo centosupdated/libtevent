@@ -1,7 +1,7 @@
-%global talloc_version 2.2.0
+%global talloc_version 2.3.1
 
 Name: libtevent
-Version: 0.10.0
+Version: 0.10.2
 Release: 2%{?dist}
 Summary: The tevent library
 License: LGPLv3+
@@ -112,6 +112,9 @@ cp -a doc/man/* $RPM_BUILD_ROOT/%{_mandir}
 %{python3_sitearch}/_tevent.cpython*.so
 
 %changelog
+* Tue Jun 2 2020 Isaac Boukris <iboukris@redhat.com> - 0.10.2-2
+- Resolves: #1817563 - Upgrade tevent to 0.10.2 version for samba
+
 * Tue Nov 26 2019 Isaac Boukris <iboukris@redhat.com> - 0.10.0-2
 - Resolves: #1754421 - Upgrade tevent to 0.10.0 version for samba
 - Related: #1754421 - Fix sssd tests (tevent)
