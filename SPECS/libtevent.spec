@@ -1,7 +1,7 @@
 %global talloc_version 2.3.1
 
 Name: libtevent
-Version: 0.11.0
+Version: 0.12.0
 Release: 0%{?dist}
 Summary: The tevent library
 License: LGPLv3+
@@ -111,6 +111,9 @@ cp -a doc/man/* %{buildroot}%{_mandir}
 %{python3_sitearch}/_tevent.cpython*.so
 
 %changelog
+* Mon May 02 2022 Pavel Filipenský <pfilipen@redhat.com> - 0.12.0-0
+- resolves: rhbz#2077485 - Update to version 0.12.0
+
 * Fri Jul 09 2021 Andreas Schneider <asn@redhat.com> - 0.11.0-0
 - resolves: rhbz#1980346 - Update to version 0.11.0
 
