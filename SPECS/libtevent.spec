@@ -7,8 +7,8 @@
 %global talloc_version 2.3.0
 
 Name: libtevent
-Version: 0.11.0
-Release: 1%{?dist}
+Version: 0.12.0
+Release: 0%{?dist}
 Summary: The tevent library
 License: LGPLv3+
 URL: http://tevent.samba.org/
@@ -108,6 +108,9 @@ cp -a doc/man/man3 %{buildroot}%{_mandir}
 %ldconfig_scriptlets
 
 %changelog
+* Mon May 02 2022 Pavel Filipenský <pfilipen@redhat.com> - 0.12.0-0
+- resolves: rhbz#2077491 - Update to version 0.12.0
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 0.11.0-1
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
