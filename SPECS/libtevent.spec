@@ -4,11 +4,11 @@
 %bcond_with python3
 %endif
 
-%global talloc_version 2.3.0
+%global talloc_version 2.3.4
 
 Name: libtevent
-Version: 0.12.0
-Release: 0%{?dist}
+Version: 0.13.0
+Release: 1%{?dist}
 Summary: The tevent library
 License: LGPLv3+
 URL: http://tevent.samba.org/
@@ -108,6 +108,12 @@ cp -a doc/man/man3 %{buildroot}%{_mandir}
 %ldconfig_scriptlets
 
 %changelog
+* Fri Oct 21 2022 Andreas Schneider <asn@redhat.com> - 0.13.0-1
+- related: rhbz#2131999 - Update to version 0.13.0
+
+* Fri Oct 21 2022 Andreas Schneider <asn@redhat.com> - 0.12.1-1
+- resolves: rhbz#2131999 - Update to version 0.12.1
+
 * Mon May 02 2022 Pavel Filipenský <pfilipen@redhat.com> - 0.12.0-0
 - resolves: rhbz#2077491 - Update to version 0.12.0
 
