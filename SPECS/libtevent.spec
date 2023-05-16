@@ -1,8 +1,14 @@
-%global talloc_version 2.3.1
+%if 0%{?fedora} || 0%{?rhel} > 7
+%bcond_without python3
+%else
+%bcond_with python3
+%endif
+
+%global talloc_version 2.3.4
 
 Name: libtevent
-Version: 0.12.0
-Release: 0%{?dist}
+Version: 0.13.0
+Release: 1%{?dist}
 Summary: The tevent library
 License: LGPLv3+
 URL: http://tevent.samba.org/
@@ -11,23 +17,25 @@ Source1: http://samba.org/ftp/tevent/tevent-%{version}.tar.asc
 # gpg2 --no-default-keyring --keyring ./tevent.keyring --recv-keys 9147A339719518EE9011BCB54793916113084025
 Source2: tevent.keyring
 
-BuildRequires: gcc
-BuildRequires: libtalloc-devel >= %{talloc_version}
-BuildRequires: libcmocka-devel >= 1.1.3
-BuildRequires: doxygen
+# Patches
+Patch0001: 0003-wafsamba-Fix-few-SyntaxWarnings-caused-by-regular-ex.patch
+
 BuildRequires: docbook-style-xsl
-BuildRequires: libxslt
+BuildRequires: doxygen
+BuildRequires: gcc
 BuildRequires: gnupg2
-
-Provides: bundled(libreplace)
-
+BuildRequires: libcmocka-devel >= 1.1.3
+BuildRequires: libtalloc-devel >= %{talloc_version}
+BuildRequires: libxslt
+BuildRequires: make
+%if %{with python3}
 BuildRequires: python3-devel
 BuildRequires: python3-talloc-devel >= %{talloc_version}
+#endif with python
+%endif
 
-Obsoletes: python2-tevent < %{version}-%{release}
-Obsoletes: python2-tevent-debuginfo < %{version}-%{release}
-
-# Patches
+Provides: bundled(libreplace)
+Obsoletes: python2-tevent < 0.10.0-1
 
 %description
 Tevent is an event system based on the talloc memory management library.
@@ -39,13 +47,13 @@ tevent_req (Tevent Request) functions.
 %package devel
 Summary: Developer tools for the Tevent library
 Requires: libtevent%{?_isa} = %{version}-%{release}
-Requires: libtalloc-devel%{?_isa} >= 2.0.7
-Requires: pkgconfig
+Requires: libtalloc-devel%{?_isa} >= %{talloc_version}
 
 %description devel
 Header files needed to develop programs that link against the Tevent library.
 
 
+%if %{with python3}
 %package -n python3-tevent
 Summary: Python 3 bindings for the Tevent library
 Requires: libtevent%{?_isa} = %{version}-%{release}
@@ -54,23 +62,10 @@ Requires: libtevent%{?_isa} = %{version}-%{release}
 
 %description -n python3-tevent
 Python 3 bindings for libtevent
+#endif with python
+%endif
 
 %prep
-# Update timestamps on the files touched by a patch, to avoid non-equal
-# .pyc/.pyo files across the multilib peers within a build, where "Level"
-# is the patch prefix option (e.g. -p1)
-# Taken from specfile for python-simplejson
-UpdateTimestamps() {
-  Level=$1
-  PatchFile=$2
-
-  # Locate the affected files:
-  for f in $(diffstat $Level -l $PatchFile); do
-    # Set the files to have the same timestamp as that of the patch:
-    touch -r $PatchFile $f
-  done
-}
-
 zcat %{SOURCE0} | gpgv2 --quiet --keyring %{SOURCE2} %{SOURCE1} -
 %autosetup -n tevent-%{version} -p1
 
@@ -79,20 +74,20 @@ zcat %{SOURCE0} | gpgv2 --quiet --keyring %{SOURCE2} %{SOURCE1} -
            --bundled-libraries=NONE \
            --builtin-libraries=replace
 
-make %{?_smp_mflags} V=1
+%make_build
 
 doxygen doxy.config
 
 %check
-make %{?_smp_mflags} check
+%make_build check
 
 %install
-make install DESTDIR=$RPM_BUILD_ROOT
+%make_install
 
 # Install API docs
 rm -f doc/man/man3/todo*
-install -d -m 0755 %{buildroot}%{_mandir}
-cp -a doc/man/* %{buildroot}%{_mandir}
+install -d -m0755 %{buildroot}%{_mandir}
+cp -a doc/man/man3 %{buildroot}%{_mandir}
 
 %files
 %{_libdir}/libtevent.so.*
@@ -111,6 +106,9 @@ cp -a doc/man/* %{buildroot}%{_mandir}
 %{python3_sitearch}/_tevent.cpython*.so
 
 %changelog
+* Mon Oct 24 2022 Andreas Schneider <asn@redhat.com> - 0.13.0-1
+- resolves: rhbz#2132055 - Update to version 0.13.0
+
 * Mon May 02 2022 Pavel Filipenský <pfilipen@redhat.com> - 0.12.0-0
 - resolves: rhbz#2077485 - Update to version 0.12.0
 
